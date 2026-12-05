@@ -1,29 +1,24 @@
-# aisc-plugin-energy
+# energy-footprint
 
-AISC evaluation plugin that measures inference energy and carbon footprint with CodeCarbon (today:
-tabular ONNX, FP32 vs INT8). Usage: `README.md`. Internals: `docs/ARCHITECTURE.md`.
+Measures the energy and carbon footprint of model inference with CodeCarbon: a core measurement method,
+adapters (Python callables, tabular ONNX, OpenAI-compatible LLM endpoints) and the `energy-footprint` CLI.
+Usage: `README.md`. Internals: `docs/ARCHITECTURE.md`. Design history: `docs/sdlc/`.
 
-## Current work
-
-Generalising into a core measurement framework with adapters. Read `docs/sdlc/intent.md` and
-`docs/sdlc/spec.md`. Work one spec step at a time: start in plan mode, write the approved plan to
-`docs/sdlc/plan-<step>.md` (sections: Files that change, Order of work, Risks, Proof), then build.
+The AISC plugin lives in its own repo, `gfragi/aisc-plugin-energy`, and depends on this package by Git tag.
 
 ## Commands
 
 - `uv sync --dev`
 - `uv run pytest`
 - `uv run ruff check . && uv run ruff format --check .`
-- `uv run python scripts/run_local.py datasets/classification_mlp.onnx datasets/classification_test.csv --target target --contention-threshold 30`
-- `uv run python scripts/demo.py --skip-contention`
 - `uv run energy-footprint measure examples/sklearn_batch_sizes.py:variants --contention-threshold 30`
 
 ## Conventions
 
 - Heavy imports (numpy, pandas, onnxruntime, codecarbon, requests) go inside functions.
-- `energy_footprint.InferenceEnergyPlugin` stays importable from the package root.
-- Measure names, units, dimensions and report files are a public contract with AISC: do not change
-  them without saying so.
+- Nothing here imports `aisc_plugin_interface`; AISC code belongs in the plugin repo.
+- Measure names, units, dimensions, report files and event keys are a public contract with the AISC
+  plugin and its users: do not change them without saying so, and release a new tag when they change.
 - Never weaken or delete an existing test to make a change pass.
 - No partner-confidential details in code, docs or commits (public repo).
 

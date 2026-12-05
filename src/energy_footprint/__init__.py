@@ -1,7 +1,6 @@
-from .frontends.aisc_llm_plugin import LlmEnergyPlugin
-from .frontends.aisc_plugin import InferenceEnergyPlugin
+"""Measure the energy and carbon footprint of model inference.
 
-__all__ = [
-    "InferenceEnergyPlugin",
-    "LlmEnergyPlugin",
-]
+`energy_footprint.core` is the measurement method, `energy_footprint.adapters` turns kinds of models into
+workloads, and `energy_footprint.frontends.cli` is the `energy-footprint` command. The AISC plugin lives in
+its own repository and depends on this package.
+"""

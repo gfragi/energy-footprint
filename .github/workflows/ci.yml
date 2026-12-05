@@ -30,16 +30,14 @@ jobs:
       - name: Run tests
         run: uv run pytest tests/ -v
 
-      # The AISC backend imports plugins to list them without installing their dependencies
-      - name: Import with only the plugin interface installed
+      # Front-ends such as the AISC plugin import the core cheaply, before its heavy libraries are installed
+      - name: Import the core with no dependencies installed
         working-directory: src
         run: |
-          uv run --isolated --no-project --python 3.12 --with aisc-plugin-interface python -c "
+          uv run --isolated --no-project --python 3.12 python -c "
           import sys
-          from energy_footprint import InferenceEnergyPlugin
-          plugin = InferenceEnergyPlugin()
-          assert plugin.get_metrics() and plugin.get_config_form_schema()
+          import energy_footprint.core, energy_footprint.adapters.callable
           heavy = {'numpy', 'pandas', 'onnxruntime', 'codecarbon', 'sklearn', 'requests'} & set(sys.modules)
           assert not heavy, f'imported at module level: {heavy}'
-          print('ok:', plugin.display_name)
+          print('ok')
           "

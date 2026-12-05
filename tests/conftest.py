@@ -1,8 +1,6 @@
 import pytest
 from make_sample_data import make_classification_sample, make_regression_sample
 
-from energy_footprint import InferenceEnergyPlugin
-
 # Keep measurements short in tests
 FAST_CONFIG = {"warmup_runs": 1, "repetitions": 3, "min_duration_seconds": 0.2, "idle_baseline_seconds": 2}
 
@@ -32,15 +30,3 @@ def quiet_idle(monkeypatch):
     baseline = IdleBaseline(machine_cpu_pct=1.0, power_w=0.01, duration_s=2.0, cpu_power_w=0.008, ram_power_w=0.002)
     monkeypatch.setattr(run, "idle_baseline", lambda settings, seconds: baseline)
     return baseline
-
-
-@pytest.fixture
-def plugin() -> InferenceEnergyPlugin:
-    return InferenceEnergyPlugin()
-
-
-def load(plugin: InferenceEnergyPlugin, sample: tuple[bytes, bytes]) -> InferenceEnergyPlugin:
-    model, dataset = sample
-    plugin.set_input_content("model", model)
-    plugin.set_input_content("test-dataset", dataset)
-    return plugin

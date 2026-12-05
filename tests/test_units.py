@@ -5,8 +5,7 @@ import pytest
 from energy_footprint.adapters.onnx_tabular import batch_slices
 from energy_footprint.core.carbon import IntensitySource, resolve_intensity
 from energy_footprint.core.measure import background_cpu_pct
-from energy_footprint.core.quality import compute_quality, infer_task
-from energy_footprint.frontends.aisc_form import ConfigForm, TaskType
+from energy_footprint.core.quality import TaskType, compute_quality, infer_task
 
 
 def test_intensity_precedence(monkeypatch):
@@ -60,13 +59,6 @@ def test_quality_handles_probabilities_and_strings():
     assert compute_quality(np.array(["a", "b"]), np.array(["a", "a"]), TaskType.AUTO).score == 0.5
 
 
-def test_config_validation():
-    config = ConfigForm.model_validate({"target_feature": "", "country_iso_code": "grc"})
-    assert config.target_feature is None and config.country_iso_code == "GRC"
-    with pytest.raises(ValueError):
-        ConfigForm.model_validate({"country_iso_code": "GR"})
-
-
 def test_feeds_per_column_inputs():
     from energy_footprint.adapters.onnx_tabular import build_feeds
 
@@ -83,28 +75,11 @@ def test_feeds_per_column_inputs():
     assert feeds["city"].dtype == object
 
 
-def test_check_power_meters_runs(capsys):
-    import check_power_meters
-
-    check_power_meters.main()
-    assert "Expected measurement_mode:" in capsys.readouterr().out
-
-
 def test_units_avoid_aisc_percent_heuristic():
     # The AISC KPI card multiplies "%" scores <= 1 by 100 (treating them as fractions), so a
     # value of -25.3 would show as -2530%. Percentages must use the "percent" unit instead.
-    from energy_footprint.frontends.aisc_plugin import METRICS
+    from energy_footprint.core.measures import METRICS
 
     # Except fractions between 0 and 1, which the card shows as a coloured percentage on purpose
     fractions = {"Reliable Measurements"}
     assert not [name for name, (unit, _, _) in METRICS.items() if "%" in unit and name not in fractions]
-
-
-def test_demo_runs_one_config(classification_sample):
-    from conftest import FAST_CONFIG
-    from demo import run_plugin, verdict
-
-    model, dataset = classification_sample
-    measures, report = run_plugin(model, dataset, {**FAST_CONFIG, "target_feature": "target"})
-    assert {m.name for m in measures} >= {"Energy Savings vs FP32", "Reliable Measurements"}
-    assert "erdict" in verdict(report)

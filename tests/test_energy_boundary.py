@@ -3,7 +3,6 @@
 import importlib
 
 import pytest
-from conftest import FAST_CONFIG, load
 
 from energy_footprint.core import EvaluationOutput, ResolvedIntensity, TrackerSettings, VariantOutput
 from energy_footprint.core.carbon import IntensitySource
@@ -130,25 +129,6 @@ def test_events_carry_each_variants_window_and_gross_figures():
     assert events[0]["metrics"]["gross_energy_kwh"] == 4e-6
     assert events[0]["metrics"]["energy_kwh"] == 2e-6
     assert events[0]["metrics"]["idle_power_w"] == 1.0
-
-
-def test_the_onnx_plugin_measures_in_machine_mode_with_an_idle_read(plugin, classification_sample, quiet_idle):
-    load(plugin, classification_sample)
-    output = plugin.evaluate({**FAST_CONFIG, "target_feature": "target", "compare_int8": False})
-    m = output.variants[0].measurement
-    names = {r.name for r in plugin.export_metrics(output)}
-
-    assert output.settings.tracking_mode == "machine"
-    assert m.hardware["tracking_mode"] == "machine"
-    assert m.idle_power_w is not None and m.gross_energy_kwh is not None
-    assert m.gross_energy_kwh >= m.energy_kwh
-    assert {"Gross Energy Consumed", "Gross Energy per Inference", "Idle Baseline Power"} <= names
-    assert names <= set(plugin.get_metrics())
-
-
-def test_a_saved_config_with_the_old_tracking_mode_still_loads(plugin):
-    config = plugin.validate_config_form_data({**FAST_CONFIG, "tracking_mode": "process"})
-    assert not hasattr(config, "tracking_mode")
 
 
 def test_an_idle_reading_as_high_as_the_run_marks_the_variant_unreliable():
